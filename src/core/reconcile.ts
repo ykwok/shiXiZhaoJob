@@ -1,5 +1,5 @@
-import type { JobStatus } from './types.js';
-import type { DetailExistence } from './ports.js';
+import type { JobStatus, Verification } from './types.js';
+import type { DetailExistence, ReconcileRepo, ReconcileSource } from './ports.js';
 
 export interface SweepGuard {
   ok: boolean;
@@ -31,4 +31,60 @@ export function decideStatus(from: JobStatus, inOpenList: boolean, detail: Detai
     return { to: '已下架', confidence: 'high', reopened: false, signal: 'disappeared+detail-gone' };
   }
   return { to: '待核验', confidence: 'low', reopened: false, signal: `disappeared+detail-${detail}` };
+}
+
+export interface RunReconcileDeps {
+  source: ReconcileSource;
+  repo: ReconcileRepo;
+  now: () => string;
+}
+
+export interface RunReconcileResult {
+  aborted: boolean;
+  reason: string;
+  checked: number;
+  reopened: number;
+  downgraded: number;   // → 已下架
+  toReview: number;     // → 待核验
+}
+
+/** 一次查死周期：全量 diff → 对消失岗探空 → 不对称降级/复活 → 落库 + 记日志 */
+export async function runReconcile(deps: RunReconcileDeps): Promise<RunReconcileResult> {
+  const snap = await deps.source.fetchAllOpenIds();
+  const guard = checkSweepComplete(snap.reportedCount, snap.fetchedCount);
+  if (!guard.ok) {
+    return { aborted: true, reason: guard.reason, checked: 0, reopened: 0, downgraded: 0, toReview: 0 };
+  }
+
+  const jobs = await deps.repo.getReconcileJobs(deps.source.sourceId);
+  const now = deps.now();
+  const changes: Verification[] = [];
+  const stillOpen: string[] = [];
+
+  for (const job of jobs) {
+    const inOpen = snap.openExternalIds.has(job.externalId);
+    if (inOpen) {
+      if (job.status === '开放') { stillOpen.push(job.externalId); continue; }
+      const d = decideStatus(job.status, true, 'unknown');   // 复活
+      changes.push({ sourceId: deps.source.sourceId, externalId: job.externalId, from: job.status, to: d.to, confidence: d.confidence, reopened: d.reopened, signal: d.signal });
+      continue;
+    }
+    // 不在开放列表：只对"可能还开着"的（开放/待核验）探空，已下架/已招满跳过
+    if (job.status !== '开放' && job.status !== '待核验') continue;
+    const detail = await deps.source.fetchDetailExists(job.externalId);
+    const d = decideStatus(job.status, false, detail);
+    if (d.to !== job.status) {
+      changes.push({ sourceId: deps.source.sourceId, externalId: job.externalId, from: job.status, to: d.to, confidence: d.confidence, reopened: d.reopened, signal: d.signal });
+    }
+  }
+
+  if (changes.length > 0) await deps.repo.applyStatusTransitions(changes, now);
+  if (stillOpen.length > 0) await deps.repo.markVerifiedOpen(deps.source.sourceId, stillOpen, now);
+
+  return {
+    aborted: false, reason: 'ok', checked: jobs.length,
+    reopened: changes.filter((c) => c.reopened).length,
+    downgraded: changes.filter((c) => c.to === '已下架').length,
+    toReview: changes.filter((c) => c.to === '待核验').length,
+  };
 }
