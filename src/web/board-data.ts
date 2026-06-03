@@ -13,6 +13,16 @@ export function sortBoardJobs(jobs: BoardJob[]): BoardJob[] {
   });
 }
 
+/** "X 分钟/小时/天前核验" — 客户端按真实 Date.now() 计算 */
+export function verifiedText(iso: string | null): string {
+  if (!iso) return '';
+  const diffMin = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (diffMin < 60) return `${diffMin} 分钟前核验`;
+  const h = Math.round(diffMin / 60);
+  if (h < 24) return `${h} 小时前核验`;
+  return `${Math.round(h / 24)} 天前核验`;
+}
+
 /** 有 SUPABASE 凭证则读真实 jobs，否则用内置 sample（让 pnpm dev 直接有内容） */
 export async function loadBoardJobs(): Promise<{ jobs: BoardJob[]; source: 'supabase' | 'sample' }> {
   const url = process.env.SUPABASE_URL;
@@ -22,7 +32,7 @@ export async function loadBoardJobs(): Promise<{ jobs: BoardJob[]; source: 'supa
   const client = createClient(url, key);
   const { data, error } = await client
     .from('jobs')
-    .select('id, company, title, base, intern_type, status, apply_url, last_verified_at, posted_at')
+    .select('id, company, title, base, intern_type, status, apply_url, last_verified_at, posted_at, raw_jd')
     .neq('status', '已下架')
     .limit(200);
   if (error || !data || data.length === 0) return { jobs: sortBoardJobs(sampleJobs), source: 'sample' };
@@ -37,6 +47,8 @@ export async function loadBoardJobs(): Promise<{ jobs: BoardJob[]; source: 'supa
     applyUrl: r.apply_url as string,
     lastVerifiedAt: (r.last_verified_at as string) ?? null,
     postedAt: (r.posted_at as string) ?? null,
+    jd: (r.raw_jd as string) ?? undefined,
+    // days/duration 真实数据暂无 → undefined
   }));
   return { jobs: sortBoardJobs(jobs), source: 'supabase' };
 }
