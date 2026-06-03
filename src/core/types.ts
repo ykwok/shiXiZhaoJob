@@ -31,3 +31,22 @@ export interface Job {
   lastCrawledAt: string;
   dedupKey: string;
 }
+
+export type StatusConfidence = 'high' | 'low';
+
+/** 复检时从库里取出的最小岗位投影 */
+export interface ReconcileJob {
+  externalId: string;
+  status: JobStatus;
+}
+
+/** 一次状态判定结果（用于落库 + 写日志） */
+export interface Verification {
+  sourceId: string;
+  externalId: string;
+  from: JobStatus;
+  to: JobStatus;
+  confidence: StatusConfidence;
+  reopened: boolean;
+  signal: string;
+}

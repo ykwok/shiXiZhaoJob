@@ -19,3 +19,28 @@ export interface JobsRepo {
 export interface Notifier {
   notifyNewJobs(jobs: Job[]): Promise<void>;
 }
+
+import type { ReconcileJob, Verification } from './types.js';
+
+/** 全量开放列表快照 */
+export interface OpenSnapshot {
+  openExternalIds: Set<string>;
+  reportedCount: number;   // 源声称的总数（data.count）
+  fetchedCount: number;    // 实际抓到的去重数
+}
+
+export type DetailExistence = 'exists' | 'gone' | 'unknown';
+
+/** 查死能力（与 SourceAdapter 分离，按需实现） */
+export interface ReconcileSource {
+  readonly sourceId: string;
+  fetchAllOpenIds(): Promise<OpenSnapshot>;
+  fetchDetailExists(externalId: string): Promise<DetailExistence>;
+}
+
+/** 复检存储能力（与 JobsRepo 分离） */
+export interface ReconcileRepo {
+  getReconcileJobs(sourceId: string): Promise<ReconcileJob[]>;
+  applyStatusTransitions(changes: Verification[], now: string): Promise<void>;
+  markVerifiedOpen(sourceId: string, externalIds: string[], now: string): Promise<void>;
+}
