@@ -6,11 +6,11 @@ import { parseBytedanceResponse } from './parse.js';
 const CountSchema = z.object({ data: z.object({ count: z.number() }).nullable() });
 const DetailSchema = z.object({ code: z.number(), data: z.unknown().nullable() });
 
-/** 详情里"岗位对象是否存在"——已删岗返回 code:0 但 data 无岗位对象（Spike 观测，字段名以联网校准为准） */
+/** 详情里"岗位对象是否存在"——联网校准确认：真实岗 data.job_post_detail 含岗位对象；已删岗 data 仅含 recommend_job_post_List（无 job_post_detail） */
 function detailHasJob(data: unknown): boolean {
   if (!data || typeof data !== 'object') return false;
   const obj = data as Record<string, unknown>;
-  return 'job_post_info' in obj || 'id' in obj || 'title' in obj;
+  return 'job_post_detail' in obj;
 }
 
 export const bytedanceReconcileSource: ReconcileSource = {
