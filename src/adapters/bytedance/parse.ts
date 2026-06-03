@@ -8,7 +8,7 @@ const PostSchema = z.object({
   requirement: z.string().default(''),
   job_category: z.object({ name: z.string() }).partial().optional(),
   city_list: z.array(z.object({ name: z.string() })).default([]),
-  job_subject: z.object({ zh_cn: z.string() }).partial().optional(),
+  job_subject: z.object({ name: z.object({ zh_cn: z.string() }).partial() }).partial().optional(),
   publish_time: z.number().optional(),
 });
 
@@ -32,7 +32,7 @@ export function parseBytedanceResponse(input: unknown): RawJob[] {
     rawJd: [p.description, p.requirement].filter(Boolean).join('\n\n'),
     applyUrl: `https://jobs.bytedance.com/campus/position/${p.id}/detail`,
     cities: p.city_list.map((c) => c.name),
-    internTypeRaw: p.job_subject?.zh_cn,
+    internTypeRaw: p.job_subject?.name?.zh_cn,
     category: p.job_category?.name,
     postedAt: p.publish_time ? new Date(p.publish_time).toISOString() : undefined,
   }));
