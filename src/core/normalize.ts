@@ -14,7 +14,7 @@ export function toJob(raw: RawJob, opts: NormalizeOpts): Job {
   const dedupKey = [
     opts.company,
     normalizeTitle(raw.title),
-    [...base].sort((a, b) => a.localeCompare(b, 'zh')).join(','),
+    [...base].sort().join(','),
     internType,
   ].join('|');
 

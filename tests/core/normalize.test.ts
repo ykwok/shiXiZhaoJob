@@ -29,7 +29,7 @@ describe('toJob', () => {
 
   it('dedupKey 由 公司|归一标题|排序城市|类型 组成且稳定', () => {
     const job = toJob(raw, { company: '字节跳动', now: '2026-06-03T10:00:00.000Z' });
-    expect(job.dedupKey).toBe('字节跳动|产品运营实习生|北京,上海|日常');
+    expect(job.dedupKey).toBe('字节跳动|产品运营实习生|上海,北京|日常');
   });
 
   it('postedAt 缺失时为 null', () => {
