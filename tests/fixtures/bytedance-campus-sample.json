@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "count": 2096,
+    "job_post_list": [
+      {
+        "id": "7300000000000000001",
+        "title": "抖音电商-用户运营实习生（抖音）",
+        "description": "岗位职责：1. 负责用户运营策略落地。",
+        "requirement": "任职要求：1. 本科及以上，每周到岗不少于4天。",
+        "job_category": { "name": "运营", "i18n_name": "Operations" },
+        "city_list": [ { "name": "上海市" }, { "name": "北京·海淀" } ],
+        "recruit_type": { "name": "校招", "children": { "name": "实习" } },
+        "publish_time": 1748736000000,
+        "job_subject": { "zh_cn": "日常实习", "en_us": "Daily Internship" },
+        "code": "A160902A"
+      },
+      {
+        "id": "7300000000000000002",
+        "title": "抖音-产品运营实习生",
+        "description": "岗位职责：2. ...",
+        "requirement": "任职要求：2. ...",
+        "job_category": { "name": "产品运营" },
+        "city_list": [ { "name": "深圳市" } ],
+        "recruit_type": { "name": "校招", "children": { "name": "实习" } },
+        "publish_time": 1748649600000,
+        "job_subject": { "zh_cn": "暑期实习" },
+        "code": "A160902B"
+      }
+    ]
+  }
+}
