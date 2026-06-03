@@ -29,3 +29,7 @@ coverage/
 .idea/
 .vscode/
 .gstack/
+
+# Next.js 自动生成
+next-env.d.ts
+*.tsbuildinfo
