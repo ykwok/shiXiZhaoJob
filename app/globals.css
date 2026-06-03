@@ -1,24 +1,330 @@
-:root { --green:#1a7f37; --gray:#6b7280; --bg:#f6f7f9; --card:#fff; --ink:#111827; --line:#e5e7eb; --accent:#2563eb; }
+/* =========================================================================
+   InternZhaoJob (实习哨) — Color & Type Foundations
+   Derived from the product codebase (app/globals.css) + design-brief.md.
+   Brand stance: 可信、克制、清爽 (trustworthy, restrained, fresh).
+   Color "speaks": blue = brand/trust, green = 可投/open, gray = 存疑/已结束.
+   ========================================================================= */
+
+:root {
+  /* ----- Brand / primary (blue = 信任) ----------------------------------- */
+  --brand:        #2563eb;   /* primary action, links, selected chip        */
+  --brand-ink:    #1d4ed8;   /* hover / pressed primary                     */
+  --brand-bg:     #eff6ff;   /* subtle brand wash (banners, focus rings)    */
+  --brand-line:   #bfdbfe;   /* brand-tinted hairline                       */
+
+  /* ----- Neutrals (背景 / 文字 / 描边) ----------------------------------- */
+  --bg:           #f6f7f9;   /* app canvas                                  */
+  --surface:      #ffffff;   /* cards, sheets, bars                         */
+  --surface-2:    #f3f4f6;   /* inset fills, neutral chips                  */
+  --fg-1:         #111827;   /* primary ink (title)                         */
+  --fg-2:         #6b7280;   /* secondary (company, sub, verify time)       */
+  --fg-3:         #9ca3af;   /* tertiary / disabled / dimmed                */
+  --line:         #e5e7eb;   /* default hairline border                     */
+  --line-strong:  #d1d5db;   /* stronger divider                           */
+
+  /* ----- Status semantics (核心：诚实表达岗位状态) ----------------------- */
+  /* 开放中 — 正向，绿色，排前 */
+  --open-fg:      #1a7f37;
+  --open-bg:      #dcfce7;
+  --open-line:    #bbf7d0;
+  /* 待核验 — 中性灰，不假装开放也不隐藏 */
+  --review-fg:    #6b7280;
+  --review-bg:    #f3f4f6;
+  --review-line:  #e5e7eb;
+  /* 已招满 / 已下架 — 置灰沉底 */
+  --closed-fg:    #9ca3af;
+  --closed-bg:    #f3f4f6;
+  --closed-line:  #e5e7eb;
+
+  /* ----- Tag chips (匹配信息) -------------------------------------------- */
+  /* 实习类型：日常 / 暑期 / 转正 (indigo) */
+  --tag-type-fg:  #3730a3;
+  --tag-type-bg:  #eef2ff;
+  /* 城市标签 (green) */
+  --tag-city-fg:  #065f46;
+  --tag-city-bg:  #ecfdf5;
+
+  /* ----- Feedback (sparingly) ------------------------------------------- */
+  --danger-fg:    #b91c1c;
+  --danger-bg:    #fef2f2;
+  --warn-fg:      #92400e;
+  --warn-bg:      #fffbeb;
+
+  /* =====================================================================
+     TYPOGRAPHY
+     System-native CJK stack (mobile-first, 简体中文 UI). Noto Sans SC is
+     loaded from Google Fonts in previews so cross-platform renders match
+     PingFang SC / Microsoft YaHei. SUBSTITUTION — see README ICONOGRAPHY/
+     VISUAL FOUNDATIONS; swap to your bundled CJK face for production.
+     ===================================================================== */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
+               "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB",
+               "Heiti SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* Type scale (px) — compact, mobile-first */
+  --text-display: 28px;  /* hero / marketing only            */
+  --text-h1:      20px;  /* page title (看板标题)            */
+  --text-h2:      17px;  /* section / sheet heading          */
+  --text-title:   15px;  /* card title (职位名)              */
+  --text-body:    15px;  /* default body                     */
+  --text-sub:     13px;  /* secondary line / sub-copy        */
+  --text-caption: 12px;  /* tags, badges, verify time        */
+
+  --leading-tight: 1.3;
+  --leading-body:  1.5;
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --weight-bold:    700;
+
+  /* =====================================================================
+     SHAPE · ELEVATION · SPACING
+     Restrained: hairline borders are the primary container language;
+     shadows reserved for floating surfaces (sheets, sticky bars, toasts).
+     ===================================================================== */
+  --radius-tag:    6px;
+  --radius-card:   12px;
+  --radius-button: 8px;
+  --radius-pill:   999px;
+
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.08);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.12);
+
+  /* 8-pt-ish spacing, but tuned to the existing 6/8/10/12/14/16 rhythm */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 10px;
+  --space-5: 12px;
+  --space-6: 14px;
+  --space-7: 16px;
+  --space-8: 24px;
+
+  --maxw-app: 680px; /* mobile-first single column cap */
+}
+
+/* =========================================================================
+   SEMANTIC ELEMENT DEFAULTS — apply the scale to real tags.
+   ========================================================================= */
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
-.wrap { max-width:680px; margin:0 auto; padding:16px; }
-.h1 { font-size:20px; font-weight:700; margin:8px 0 4px; }
-.sub { color:var(--gray); font-size:13px; margin:0 0 16px; }
-.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-.chip { padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; font-size:13px; cursor:pointer; }
-.chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-.card.dim { opacity:.55; }
-.card .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-.title { font-weight:600; font-size:15px; margin:0; }
-.company { color:var(--gray); font-size:13px; margin:2px 0 0; }
-.tags { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
-.tag { font-size:12px; padding:2px 8px; border-radius:6px; background:#eef2ff; color:#3730a3; }
-.tag.city { background:#ecfdf5; color:#065f46; }
-.badge { font-size:12px; padding:3px 9px; border-radius:999px; white-space:nowrap; }
-.badge.open { background:#dcfce7; color:var(--green); }
-.badge.review { background:#f3f4f6; color:var(--gray); }
-.badge.closed { background:#f3f4f6; color:#9ca3af; }
-.verify { color:var(--gray); font-size:12px; margin:6px 0 0; }
-.apply { display:inline-block; margin-top:10px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-size:13px; }
-.empty { color:var(--gray); text-align:center; padding:40px 0; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, .h1 {
+  font-size: var(--text-h1);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-bold);
+  color: var(--fg-1);
+  margin: 0;
+}
+h2, .h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-1);
+  margin: 0;
+}
+.text-title  { font-size: var(--text-title);   font-weight: var(--weight-semibold); color: var(--fg-1); }
+.text-body   { font-size: var(--text-body);    font-weight: var(--weight-regular);  color: var(--fg-1); }
+.text-sub    { font-size: var(--text-sub);     color: var(--fg-2); }
+.text-caption{ font-size: var(--text-caption); color: var(--fg-2); }
+.text-mono   { font-family: var(--font-mono); }
+a { color: var(--brand); text-decoration: none; }
+
+/* =========================================================================
+   COMPONENT STYLES (intern-board UI kit).
+   WEB layout: full-width header + centered content column, mobile-first.
+   (Not a native-app mockup — it's a responsive website.)
+   ========================================================================= */
+
+.site { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ===== Web header ===================================================== */
+.siteheader {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(246,247,249,.85);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.siteheader-inner {
+  max-width: 960px; margin: 0 auto;
+  padding: 0 20px; height: 60px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brandrow { display: flex; align-items: center; gap: 9px; flex: none; }
+.brandmark { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); position: relative; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; flex: none; }
+.brandmark::after { content: ''; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 999px; background: #22c55e; border: 2.5px solid var(--bg); }
+.brandname { font-size: 17px; font-weight: 700; color: var(--fg-1); white-space: nowrap; }
+
+.topnav { display: flex; gap: 2px; margin-left: 6px; }
+.topnav button { font-family: inherit; border: none; background: none; cursor: pointer; font-size: var(--text-sub); color: var(--fg-2); padding: 8px 12px; border-radius: var(--radius-button); white-space: nowrap; }
+.topnav button:hover { color: var(--fg-1); background: rgba(17,24,39,.04); }
+.topnav button.on { color: var(--brand); background: var(--brand-bg); font-weight: 600; }
+
+.header-cta { margin-left: auto; flex: none; }
+
+/* ===== Page column =================================================== */
+.page { width: 100%; max-width: 680px; margin: 0 auto; padding: 26px 20px 80px; }
+.page-hero { margin-bottom: 16px; }
+.page-hero h1 { font-size: 24px; }
+.trustline { font-size: var(--text-sub); color: var(--fg-2); display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+.trustline .dot { color: var(--open-fg); font-size: 10px; }
+
+/* ----- Filter chips --------------------------------------------------- */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 7px 15px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-sub); color: var(--fg-1); cursor: pointer; white-space: nowrap; transition: all .12s ease; font-family: inherit; }
+.chip:hover:not(.on) { border-color: var(--line-strong); background: var(--bg); }
+.chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* ----- Inline subscribe banner --------------------------------------- */
+.subbanner { display: flex; align-items: center; gap: 12px; background: var(--brand-bg); border: 1px solid var(--brand-line); border-radius: var(--radius-card); padding: 13px 14px; margin: 16px 0; }
+.subbanner .ic { width: 38px; height: 38px; border-radius: 999px; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.subbanner .t { font-size: var(--text-sub); font-weight: 600; color: var(--fg-1); line-height: 1.35; }
+.subbanner .s { font-size: var(--text-caption); color: var(--fg-2); margin-top: 1px; }
+.subbanner .btn { margin-left: auto; flex: none; }
+
+/* ----- Job list ------------------------------------------------------- */
+.list { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+
+/* ----- Job card ------------------------------------------------------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px; cursor: pointer; transition: border-color .12s ease, box-shadow .12s ease, transform .08s ease; }
+.card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.card:active { transform: scale(.995); }
+.card.dim { opacity: .55; }
+.card .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.card .title { font-weight: 600; font-size: var(--text-title); margin: 0; color: var(--fg-1); }
+.card .company { color: var(--fg-2); font-size: var(--text-sub); margin: 3px 0 0; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 11px 0 0; }
+.tag { font-size: var(--text-caption); padding: 3px 8px; border-radius: var(--radius-tag); background: var(--tag-type-bg); color: var(--tag-type-fg); white-space: nowrap; }
+.tag.city { background: var(--tag-city-bg); color: var(--tag-city-fg); }
+.verify { color: var(--fg-2); font-size: var(--text-caption); margin: 11px 0 0; display: flex; align-items: center; gap: 5px; }
+.fresh { color: var(--open-fg); font-weight: 500; }
+
+/* ----- Status badge --------------------------------------------------- */
+.badge { font-size: var(--text-caption); padding: 4px 10px; border-radius: var(--radius-pill); white-space: nowrap; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.badge.open { background: var(--open-bg); color: var(--open-fg); }
+.badge.review { background: var(--review-bg); color: var(--review-fg); }
+.badge.closed { background: var(--closed-bg); color: var(--closed-fg); }
+.badge .pulse { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+/* ----- Buttons -------------------------------------------------------- */
+.btn { font-family: inherit; font-size: var(--text-sub); border-radius: var(--radius-button); padding: 10px 15px; font-weight: 500; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .12s ease, opacity .12s ease; white-space: nowrap; }
+.btn.primary { background: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-ink); }
+.btn.primary:active { opacity: .9; }
+.btn.primary.muted { background: var(--closed-fg); cursor: default; }
+.btn.secondary { background: var(--surface); color: var(--brand); border-color: var(--brand-line); }
+.btn.secondary:hover { background: var(--brand-bg); }
+.btn.block { width: 100%; }
+
+/* ===== Modal / sheet ================================================= */
+/* Desktop default: centered modal. Mobile: bottom sheet (media query). */
+.scrim { position: fixed; inset: 0; background: rgba(17,24,39,.38); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; z-index: 50;
+  left: 50%; top: 50%;
+  width: min(460px, calc(100% - 36px));
+  max-height: 86vh;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column;
+  transform: translate(-50%, -46%);
+  opacity: 0; pointer-events: none;
+  transition: transform .22s cubic-bezier(.32,.72,0,1), opacity .18s ease;
+}
+.sheet.show { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+.sheet-grip { display: none; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 20px 0; }
+.sheet-close { border: none; background: var(--surface-2); color: var(--fg-2); width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.sheet-close:hover { background: var(--line); }
+.sheet-body { padding: 6px 20px 18px; overflow-y: auto; }
+.sheet-foot { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; }
+
+@media (max-width: 560px) {
+  .sheet {
+    left: 0; top: auto; bottom: 0;
+    width: 100%; max-height: 90%;
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+  }
+  .sheet.show { transform: translateY(0); }
+  .sheet-grip { display: block; width: 36px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 9px auto 0; flex: none; }
+  .sheet-head { padding-top: 8px; }
+}
+
+/* ----- Detail rows ---------------------------------------------------- */
+.detail-title { font-size: 19px; font-weight: 700; color: var(--fg-1); margin: 0 0 3px; }
+.detail-company { font-size: var(--text-body); color: var(--fg-2); }
+.kv { display: flex; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.kv .ic { color: var(--fg-3); flex: none; }
+.kv .label { font-size: var(--text-sub); color: var(--fg-2); width: 76px; flex: none; }
+.kv .value { font-size: var(--text-sub); color: var(--fg-1); font-weight: 500; }
+.jd { font-size: var(--text-sub); color: var(--fg-1); line-height: 1.6; margin: 14px 0 4px; }
+.jd-label { font-size: var(--text-caption); color: var(--fg-3); margin-top: 16px; font-weight: 600; }
+.honest-note { font-size: var(--text-caption); color: var(--fg-2); background: var(--surface-2); border-radius: 8px; padding: 9px 11px; margin-top: 4px; line-height: 1.5; }
+
+/* ----- Subscribe sheet options --------------------------------------- */
+.opt { display: flex; align-items: center; gap: 11px; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-card); cursor: pointer; margin-bottom: 9px; transition: all .12s ease; }
+.opt:hover { border-color: var(--line-strong); }
+.opt.on { border-color: var(--brand); background: var(--brand-bg); }
+.opt .ic { width: 36px; height: 36px; border-radius: 9px; background: var(--surface-2); color: var(--fg-2); display: flex; align-items: center; justify-content: center; flex: none; }
+.opt.on .ic { background: var(--brand); color: #fff; }
+.opt .t { font-size: var(--text-sub); font-weight: 600; color: var(--fg-1); }
+.opt .s { font-size: var(--text-caption); color: var(--fg-2); margin-top: 1px; }
+.opt .radio { margin-left: auto; width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
+.opt.on .radio { background: var(--brand); border-color: var(--brand); }
+.summary { background: var(--surface-2); border-radius: var(--radius-card); padding: 12px 13px; margin-top: 4px; }
+.summary .row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ===== Onboarding (centered web page) ================================ */
+.onb-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px 60px; }
+.onb-card { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-md); padding: 34px 34px 26px; }
+.onb-card .brandrow { margin-bottom: 22px; }
+.onb-step { font-size: var(--text-caption); color: var(--brand); font-weight: 600; letter-spacing: .04em; }
+.onb-card h2 { font-size: 24px; font-weight: 700; color: var(--fg-1); margin: 10px 0 6px; line-height: 1.3; }
+.onb-card .lede { font-size: var(--text-sub); color: var(--fg-2); margin: 0; line-height: 1.55; }
+.field-label { font-size: var(--text-sub); font-weight: 600; color: var(--fg-1); margin: 22px 0 9px; }
+.pickset { display: flex; gap: 9px; flex-wrap: wrap; }
+.pick { padding: 9px 15px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-sub); color: var(--fg-1); cursor: pointer; font-family: inherit; transition: all .12s ease; }
+.pick:hover:not(.on) { border-color: var(--line-strong); }
+.pick.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.onb-actions { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.onb-actions .btn { flex: 1; }
+.skip { background: none; border: none; color: var(--fg-3); font-size: var(--text-sub); cursor: pointer; font-family: inherit; padding: 10px 4px; white-space: nowrap; }
+.skip:hover { color: var(--fg-2); }
+
+/* ----- Toast ---------------------------------------------------------- */
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(8px); z-index: 60; background: var(--fg-1); color: #fff; font-size: var(--text-sub); padding: 11px 16px; border-radius: var(--radius-pill); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 7px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast .ic { color: #4ade80; flex: none; }
+
+/* ----- Empty / my-applications --------------------------------------- */
+.empty-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 30px; color: var(--fg-2); border: 1px dashed var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.empty-screen .big { font-size: var(--text-body); color: var(--fg-1); font-weight: 600; margin-top: 14px; }
+.empty-screen .sm { font-size: var(--text-sub); margin-top: 6px; }
+.applied-row { display: flex; align-items: center; gap: 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 15px; }
+.applied-row .meta { flex: 1; }
+.applied-row .t { font-size: var(--text-sub); font-weight: 600; color: var(--fg-1); }
+.applied-row .s { font-size: var(--text-caption); color: var(--fg-2); margin-top: 2px; }
+
+/* ----- Header responsive --------------------------------------------- */
+@media (max-width: 480px) {
+  .siteheader-inner { gap: 8px; padding: 0 14px; }
+  .header-cta .cta-label { display: none; }
+  .header-cta { padding: 9px 11px; }
+  .topnav button { padding: 8px 9px; }
+  .page { padding: 20px 14px 70px; }
+}
