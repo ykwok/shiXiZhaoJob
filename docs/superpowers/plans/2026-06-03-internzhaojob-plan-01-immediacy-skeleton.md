@@ -12,6 +12,11 @@
 
 ---
 
+> **执行修正记录（实现期发现，已并入代码）：**
+> 1. `dedupKey` 城市排序改用**确定性 UTF-16 默认序**（去 ICU 依赖）——故 Task 4 示例值应为 `字节跳动|产品运营实习生|上海,北京|日常`（原文里的 `北京,上海` 是修复前旧值）。
+> 2. 字节真实响应 `job_subject` 结构为 `{ name: { zh_cn } }`——Task 5 的 fixture/parse 已对齐为 `job_subject.name.zh_cn`（联网 curl 实测；否则 `internType` 恒为"未知"）。
+> 3. 已知后续项（非本计划）：`RawJob.category` 已解析但暂未写入 `Job`/DB（`jobs.category` 列暂为 null），留待 Plan 4（JD 抽取/方向）补齐。
+
 ## 文件结构
 
 | 文件 | 职责 |
