@@ -5,12 +5,15 @@
 
 ## 项目概览
 
-- **项目名称**：<项目名>
-- **一句话定位**：<这个项目解决什么问题>
-- **技术栈**：<语言 / 框架 / 关键依赖>
+- **项目名称**：InternZhaoJob
+- **一句话定位**：面向互联网/科技实习生的「不挂死岗·可信发现层」；**首要竞争力＝即时性**（每 15 分钟探测新开实习岗 → 匹配画像 → 即时推送/抢跑）
+- **技术栈**：TypeScript(ESM) + Vitest + zod + Supabase(Postgres)；脚本用 tsx；前端规划 Next.js on Vercel
 - **核心目录**：
-  - `<dir>/` — <作用>
-  - `<dir>/` — <作用>
+  - `src/core/` — 领域类型、端口接口、纯业务函数（parse/normalize/probe，离线可测）
+  - `src/adapters/` — 数据源适配器（如 bytedance）
+  - `src/infra/` — 端口实现（Supabase repo / 通知器）
+  - `tests/`（含 `tests/fixtures/` 录制的真实响应）、`supabase/migrations/`
+  - `docs/superpowers/{specs,plans}/` — 设计文档与实现计划（**动手前先读对应 spec**）
 
 ## 编码前必须做（Think Before Coding）
 
@@ -60,14 +63,23 @@
 
 ## 项目专属约定
 
-- **运行**：`<启动命令>`
-- **测试**：`<测试命令>`
-- **构建 / 检查**：`<lint / typecheck / build 命令>`
-- **代码风格**：<缩进 / 命名 / 格式化工具>
-- **禁止事项**：<例如：不要提交到 main / 不要碰 xxx 目录>
-- **提交信息**：<约定，如 Conventional Commits>
+- **首次准备**：`pnpm install`（Node 24，见 `.nvmrc`）
+- **应用迁移**：本地 `supabase db reset`，或 `psql "$DATABASE_URL" -f supabase/migrations/0001_init.sql`
+- **测试**：`pnpm test`（=vitest run）；单文件 `pnpm vitest run <path>`
+- **检查**：`pnpm typecheck`（tsc --noEmit）
+- **运行探测**：`pnpm probe:bytedance`（需 env `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`）
+- **代码风格**：ESM，**导入一律带 `.js` 扩展名**；tsconfig 开 strict + noUncheckedIndexedAccess
+- **架构**：端口-适配器——业务逻辑写成 `src/core` 纯函数离线单测；HTTP/DB/推送抽象成端口、用假实现测编排器；适配器**录制真实响应做 fixture 离线测 parse，不单测 live HTTP**
+- **提交信息**：Conventional Commits（feat/fix/chore/docs），中文
+
+## 关键坑与约定（务必先看）
+
+- **集成测试**用 `describe.skipIf(!hasDb)`：无 Supabase 凭证时自动跳过、不算失败；要真跑得先配 env。
+- **dedupKey 排序**用确定性默认 `.sort()`（UTF-16 序）——**勿用 `localeCompare`**（依赖 Node ICU，精简构建下排序漂移）。
+- **字节接口**：`POST jobs.bytedance.com/api/v1/search/job/posts`，需 header `website-path: campus` + 浏览器 UA + `limit≤10`，无鉴权；实习类型在 `job_subject.name.zh_cn`；岗位「已满/下架」靠**开放列表 diff + 详情探空**判断（无 status 字段）。
+- **git**：本目录是独立仓库（父目录 `AI-DEV` 也是 git 仓库，嵌套），**当前无远程**。
 
 ## 响应约定
 
-- 回复语言：<中文 / 英文>
-- 完成任务后：<是否需要跑测试、是否需要总结改动>
+- 回复语言：简体中文
+- 完成实现后：跑 `pnpm test` + `pnpm typecheck` 确认全绿再收尾
