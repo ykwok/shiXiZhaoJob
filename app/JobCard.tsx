@@ -1,19 +1,18 @@
 import type { BoardJob } from '../src/web/types';
+import { verifiedText } from '../src/web/board-data';
 import { StatusBadge } from './StatusBadge';
+import { Icon } from './Icon';
 
-function verifiedText(iso: string | null): string {
-  if (!iso) return '';
-  const diffMin = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-  if (diffMin < 60) return `${diffMin} 分钟前核验`;
-  const h = Math.round(diffMin / 60);
-  if (h < 24) return `${h} 小时前核验`;
-  return `${Math.round(h / 24)} 天前核验`;
-}
-
-export function JobCard({ job }: { job: BoardJob }) {
+// JobCard — the atom of the product. Three scannable elements:
+// ① status + verify time  ② type/city tags  ③ (tap → detail, deep-link out)
+export function JobCard({ job, onOpen }: { job: BoardJob; onOpen: (job: BoardJob) => void }) {
   const dim = job.status === '已招满' || job.status === '已下架';
+  const fresh =
+    job.status === '开放' &&
+    !!job.postedAt &&
+    Date.now() - Date.parse(job.postedAt) < 1000 * 60 * 60 * 24;
   return (
-    <article className={dim ? 'card dim' : 'card'}>
+    <article className={dim ? 'card dim' : 'card'} onClick={() => onOpen(job)}>
       <div className="top">
         <div>
           <p className="title">{job.title}</p>
@@ -25,8 +24,14 @@ export function JobCard({ job }: { job: BoardJob }) {
         <span className="tag">{job.internType}实习</span>
         {job.base.map((c) => <span key={c} className="tag city">{c}</span>)}
       </div>
-      {job.lastVerifiedAt && <p className="verify">{verifiedText(job.lastVerifiedAt)}</p>}
-      <a className="apply" href={job.applyUrl} target="_blank" rel="noreferrer">去官网投递 →</a>
+      {job.lastVerifiedAt && (
+        <p className="verify">
+          <Icon name="clock" size={13} stroke={2} />
+          {fresh
+            ? <span className="fresh">{verifiedText(job.lastVerifiedAt)} · 刚开放</span>
+            : verifiedText(job.lastVerifiedAt)}
+        </p>
+      )}
     </article>
   );
 }
