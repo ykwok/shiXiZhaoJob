@@ -116,7 +116,7 @@
 | `profiles` | user_id、方向、base、days_available、可实习时长、类型偏好、年级、技能 | 用户画像（**RLS：仅 owner**）|
 | `applications` | user_id、job_id、track_status | 轻量进度追踪（**RLS：仅 owner，加密敏感**）|
 | `crowd_feedback` | job_id、user_id、signal、created_at，**UNIQUE(job_id,user_id)** | 众包（**RLS：仅 owner 可写、不可读他人**）|
-| `verification_log` | job_id、checked_at、result、**所依据信号** | 核验审计 + 合规台账 + 误判回溯 |
+| `verification_log` | source_id、external_id、checked_at、from_status、to_status、confidence、signal | 核验审计 + 误判回溯（计划2 落地：用 source_id+external_id 而非 job_id 外键；from→to+signal 比单一 result 更利回溯）|
 
 - **新鲜度**：`posted_at` 拿不到时用 `first_seen_at` 代理，UI 标注**"发现时间"而非"发布时间"**。
 - **复活**：再次抓到已下架岗 → **复用原 job 行改 status，不新建**；复活按 `reopened_at` 计新鲜度。
